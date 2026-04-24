@@ -1,0 +1,26 @@
+ipconfig
+ipconfig /all
+ipconfig /release
+ipconfig /renew
+ipconfig /flushdns
+
+netstat
+netstat -a
+netstat -n
+netstat -s
+netstat -e
+netstat -r
+
+linux-
+ifconfig
+ifconfig -a
+ifconfig en0
+ifconfig en0 up
+ifconfig en0 down
+
+nslookup google.com
+nslookup 8.8.8.8
+nslookup -type=mx google.com
+nslookup -type=txt google.com
+
+tracert google.com
