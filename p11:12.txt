@@ -1,0 +1,72 @@
+===================================================
+UPDATED QoS LAB CHEAT SHEET (VOICE + HTTP + FTP)
+===================================================
+
+1. END DEVICE IP ASSIGNMENTS
+----------------------------
+PC0 (HTTP):  IP 192.168.10.10 | Subnet 255.255.255.0 | Gateway 192.168.10.1
+PC1 (FTP):   IP 192.168.10.11 | Subnet 255.255.255.0 | Gateway 192.168.10.1
+PC2 (VOICE): IP 192.168.10.12 | Subnet 255.255.255.0 | Gateway 192.168.10.1
+Server:      IP 192.168.20.10 | Subnet 255.255.255.0 | Gateway 192.168.20.1
+
+* Note: On Server -> Services Tab -> Ensure HTTP and FTP are set to ON.
+
+
+2. ROUTER INTERFACE INITIALIZATION
+----------------------------------
+enable
+configure terminal
+interface fa0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface fa0/1
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+exit
+
+
+3. FULL QoS CONFIGURATION BLOCK
+-------------------------------
+! Step 1: Create ACLs to classify traffic
+access-list 101 permit tcp any any eq 80
+access-list 102 permit tcp any any eq 21
+access-list 103 permit udp any any range 16384 32767
+
+! Step 2: Create Class Maps linking to ACLs
+class-map match-any VOICE
+ match access-group 103
+class-map match-any HTTP
+ match access-group 101
+class-map match-any FTP
+ match access-group 102
+
+! Step 3: Clear any bugged config and build Policy Map cleanly
+no policy-map QOS-POLICY
+policy-map QOS-POLICY
+ class VOICE
+  priority 100
+ class HTTP
+  bandwidth 200
+ class FTP
+  bandwidth 50
+ class class-default
+  fair-queue
+exit
+
+! Step 4: Apply Policy to user-facing interface
+interface fa0/0
+ service-policy output QOS-POLICY
+ end
+write memory
+
+
+4. TRAFFIC SIMULATION SHORTCUTS
+-------------------------------
+* HTTP: Open PC0 Web Browser -> Navigate to 192.168.20.10
+* FTP:  Open PC1 Command Prompt -> Type: ftp 192.168.20.10
+* VOICE: Open PC2 Command Prompt -> Type: ping -t 192.168.20.10
+
+
+5. VERIFICATION DIAGNOSTIC COMMAND
+----------------------------------
+show policy-map interface fa0/0

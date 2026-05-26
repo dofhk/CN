@@ -1,0 +1,81 @@
+================================================================================
+PROGRAM 9: TCP/IP PERFORMANCE EVALUATION (LAB EXAM COMPACT GUIDE)
+================================================================================
+
+--------------------------------------------------------------------------------
+[1] TOPOLOGY & IP ADDRESSING REFERENCE
+--------------------------------------------------------------------------------
+Topology Layout:
+  [PC0] ---> [Switch0] ---> [Router0] ======= (Serial) =======> [Router1] ---> [Server0]
+
+IP Configurations:
+  • PC0 (Client)       : IP = 192.168.1.2   | Mask = 255.255.255.0 | Gateway = 192.168.1.1
+  • Server0 (Server)   : IP = 192.168.2.2   | Mask = 255.255.255.0 | Gateway = 192.168.2.1
+  • Router0 (LAN - Fa) : IP = 192.168.1.1   | Mask = 255.255.255.0 | Gateway = N/A
+  • Router0 (WAN - Se) : IP = 10.0.0.1      | Mask = 255.255.255.252| Gateway = N/A
+  • Router1 (LAN - Fa) : IP = 192.168.2.1   | Mask = 255.255.255.0 | Gateway = N/A
+  • Router1 (WAN - Se) : IP = 10.0.0.2      | Mask = 255.255.255.252| Gateway = N/A
+
+--------------------------------------------------------------------------------
+[2] CRITICAL HARDWARE SETUP (BEFORE RUNNING CLI)
+--------------------------------------------------------------------------------
+1. Click Router0 -> Physical Tab -> Turn OFF Power Switch.
+2. Drag "WIC-2T" module into the empty slots on the right side.
+3. Turn ON Power Switch. (Repeat exactly for Router1).
+4. Physical Cabling Port selection:
+   • Connect Switch0 to Router0 via port [FastEthernet0/0]
+   • Connect Router0 [Serial0/0/0] to Router1 [Serial0/0/0] using Serial DCE Cable.
+   • Connect Router1 to Server0 via port [FastEthernet0/0]
+
+--------------------------------------------------------------------------------
+[3] ROUTER 0 (LEFT ROUTER) - CLI COPY-PASTE SCRIPT
+--------------------------------------------------------------------------------
+enable
+configure terminal
+interface fa0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ exit
+interface se0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+ exit
+ip route 192.168.2.0 255.255.255.0 10.0.0.2
+end
+write
+
+--------------------------------------------------------------------------------
+[4] ROUTER 1 (RIGHT ROUTER) - CLI COPY-PASTE SCRIPT
+--------------------------------------------------------------------------------
+enable
+configure terminal
+interface fa0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+ exit
+interface se0/0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+ exit
+ip route 192.168.1.0 255.255.255.0 10.0.0.1
+end
+write
+
+--------------------------------------------------------------------------------
+[5] VERIFICATION TESTS (RUN ON PC0 COMMAND PROMPT / DESKTOP)
+--------------------------------------------------------------------------------
+*PRO TIP: Click the Fast Forward Time button ( ">>" ) 4-5 times before testing!
+
+Test 1: ICMP Ping
+ping 192.168.2.2
+
+Test 2: HTTP Web Browser
+Open Web Browser app on PC0 -> Type URL: http://192.168.2.2
+
+Test 3: FTP File Transfer
+ftp 192.168.2.2
+(Username: cisco | Password: cisco)
+get asa842-k8.bin
+quit
+================================================================================
